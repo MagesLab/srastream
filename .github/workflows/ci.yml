@@ -1,0 +1,49 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.9", "3.13"]
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: ci
+          condarc: |
+            channels:
+              - conda-forge
+              - bioconda
+            channel_priority: strict
+          create-args: >-
+            python=${{ matrix.python }}
+            sra-tools=3.4.1
+            fg-sra=0.2.1
+            pigz
+            pip
+      - name: Install srastream
+        run: pip install -e '.[test]'
+      - name: Versions
+        run: |
+          srastream --version
+          fg-sra --version
+          vdb-dump --version
+      - name: Tests
+        # fail instead of skipping the end-to-end tests if a program is missing
+        env:
+          SRASTREAM_REQUIRE_TOOLS: "1"
+        run: pytest -ra

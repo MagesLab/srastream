@@ -1,0 +1,14 @@
+# conda/mamba environment with srastream and the programs it drives
+#   mamba env create -f environment.yml
+name: srastream
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python>=3.9,<3.14   # tested: 3.9 and 3.13
+  - sra-tools>=3.0      # fastq-dump, vdb-dump, sra-stat (tested: 3.4.1)
+  - fg-sra>=0.2.1       # default dump engine (tested: 0.2.1)
+  - pigz
+  - pip
+  - pip:
+      - https://github.com/MagesLab/srastream/archive/refs/tags/v0.3.0.tar.gz

@@ -1,0 +1,6 @@
+include CHANGELOG.md environment.yml
+graft docs
+graft tests
+graft bench
+prune tests/__pycache__
+prune bench/__pycache__

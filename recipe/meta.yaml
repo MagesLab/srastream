@@ -1,0 +1,61 @@
+# Draft bioconda recipe (not yet submitted).
+# Two TODOs can only be filled after the GitHub release exists (marked TODO below):
+#   the sha256 of the release tarball and the maintainer's GitHub login.
+{% set name = "srastream" %}
+{% set version = "0.3.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/MagesLab/srastream/archive/refs/tags/v{{ version }}.tar.gz
+  # TODO: fill in after the GitHub release exists:
+  #   curl -sL https://github.com/MagesLab/srastream/archive/refs/tags/v{{ version }}.tar.gz | sha256sum
+  sha256: TODO
+
+build:
+  number: 0
+  noarch: python
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation -vv
+  entry_points:
+    - srastream = srastream.cli:main
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  host:
+    - python {{ python_min }}
+    - pip
+    - setuptools >=77
+  run:
+    - python >={{ python_min }}
+    - __linux
+    - sra-tools >=3.0
+    - fg-sra >=0.2.1
+    - pigz
+
+test:
+  imports:
+    - srastream
+  requires:
+    - python {{ python_min }}
+  commands:
+    - srastream --version
+    - srastream --help
+    - srastream dump --help
+    - srastream fetch --help
+    - srastream info --help
+
+about:
+  home: https://github.com/MagesLab/srastream
+  license: MIT
+  license_family: MIT
+  license_file: LICENSE
+  summary: Restartable, checked conversion of SRA archives to per-read fastq.gz files, and resumable parallel .sra downloads
+  dev_url: https://github.com/MagesLab/srastream
+  doc_url: https://github.com/MagesLab/srastream/tree/main/docs
+
+extra:
+  recipe-maintainers:
+    - TODO  # the maintainer's GitHub login
